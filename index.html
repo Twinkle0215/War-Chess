@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>현대전 체스</title>
+<title>Chess:Modern Warfare</title>
 <meta name="claude:search" content="12×12 전장에서 두 사람이 번갈아 두는 현대전 체스 전략 게임. 유닛마다 체력과 공격력이 있고 장애물이 랜덤으로 배치된다. 군사 작전 지도 모양의 2D 보드.">
 <style>
 :root{color-scheme:light;--bg:#dfe3d3;--ink:#1f2a1c;--a:#c9cfae;--b:#bcc3a0;--rock:#4d5340;--blue:#1d5fa8;--red:#b3362b;--mark:#f2b705;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -37,7 +37,7 @@ p{line-height:1.6;margin:8px 0;min-height:1.6em}
 [hidden]{display:none!important}
 section{display:flex;flex-direction:column;gap:12px}
 #home,#tmenu,#setup,#multi{max-width:340px;margin:8vh auto 0;text-align:center}
-#home h1{font-size:2.6rem;margin:0 0 16px}
+#home h1{font-size:2rem;margin:0 0 16px}
 .btn,.bar button,#act,#again,#home2{font:700 1.05rem system-ui,"Malgun Gothic",sans-serif;padding:12px 16px;border:2px solid var(--ink);border-radius:8px;background:transparent;color:var(--ink);cursor:pointer}
 .btn.main,#act,#again{background:#f2b705;color:#1f2a1c;border-color:#f2b705}
 #act:disabled{opacity:.45}
@@ -79,7 +79,7 @@ body{padding:8px 4px}
 <meta name="theme-color" content="#dfe3d3">
 <link rel="apple-touch-icon" href="icon-192.png">
 </head><body><main>
-<section id="home"><h1><svg class="em" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.3l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/></svg><br>현대전 체스</h1>
+<section id="home"><h1><svg class="em" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.3l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/></svg><br>Chess:Modern Warfare</h1>
 <button class="btn main" id="start"><svg class="em" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l11 11M4 4v4M4 4h4M20 4L9 15M20 4v4M20 4h-4M6 14l4 4M18 14l-4 4M8 16l-4 4M16 16l4 4"/></svg>시작하기</button>
 <button class="btn" id="mstart"><svg class="em" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18"/></svg>멀티플레이로 시작하기</button>
 <button class="btn" id="tstart"><svg class="em" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5M22 9v6"/></svg>튜토리얼 보기</button></section>

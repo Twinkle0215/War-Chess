@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "현대전 체스",
-  "short_name": "현대전체스",
+  "name": "Chess:Modern Warfare",
+  "short_name": "Chess:MW",
   "description": "현대전 체스 전략 게임",
   "lang": "ko",
   "start_url": "./",
