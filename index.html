@@ -75,7 +75,10 @@ body{padding:8px 4px}
 .c.pt.p0{background:#9cc3f0}.c.pt.p1{background:#f0a9a2}
 .em{width:1.35em;height:1.35em;margin-right:8px;vertical-align:-.3em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #home h1 .em{width:1.6em;height:1.6em;margin:0}
-</style></head><body><main>
+</style><link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#dfe3d3">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head><body><main>
 <section id="home"><h1><svg class="em" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.3l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/></svg><br>현대전 체스</h1>
 <button class="btn main" id="start"><svg class="em" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l11 11M4 4v4M4 4h4M20 4L9 15M20 4v4M20 4h-4M6 14l4 4M18 14l-4 4M8 16l-4 4M16 16l4 4"/></svg>시작하기</button>
 <button class="btn" id="mstart"><svg class="em" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18"/></svg>멀티플레이로 시작하기</button>
@@ -414,4 +417,5 @@ document.querySelectorAll('#rules i').forEach(e=>e.innerHTML='<svg viewBox="0 0 
 $('start').onclick=()=>show('setup');$('mstart').onclick=()=>show('multi');$('tstart').onclick=()=>show('tmenu');document.querySelectorAll('[data-tut]').forEach(b=>b.onclick=()=>{STEPS=TUTS[+b.dataset.tut];begin(0)});$('go').onclick=()=>begin(-1);
 document.querySelectorAll('.back').forEach(b=>b.onclick=()=>{if(busy)return;tut=-1;show('home')});
 $('again').onclick=reset;$('new').onclick=reset;
-</script></body></html>
+</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+</body></html>
