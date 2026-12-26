@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>현대전 체스</title>
+<meta name="claude:search" content="12×12 전장에서 두 사람이 번갈아 두는 현대전 체스 전략 게임. 유닛마다 체력과 공격력이 있고 장애물이 랜덤으로 배치된다. 군사 작전 지도 모양의 2D 보드.">
+<style>
+:root{color-scheme:light;--bg:#dfe3d3;--ink:#1f2a1c;--a:#c9cfae;--b:#bcc3a0;--rock:#4d5340;--blue:#1d5fa8;--red:#b3362b;--mark:#f2b705;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Malgun Gothic",sans-serif;padding:12px}
+main{max-width:640px;margin:auto}
+h1{font-size:1.4rem;margin:0 0 8px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+button.new{font:inherit;padding:6px 12px;cursor:pointer}
+#board{display:grid;grid-template-columns:repeat(12,1fr);border:2px solid var(--ink);container-type:inline-size}
+.c{aspect-ratio:1;border:0;padding:6%;background:var(--a);position:relative;cursor:pointer;min-width:0;font:inherit}
+.c.alt{background:var(--b)}
+.c.rock{background:var(--rock) repeating-linear-gradient(45deg,transparent 0 3px,#fff2 3px 5px);cursor:default}
+.c.move{box-shadow:inset 0 0 0 2px var(--mark)}
+.c.hit{box-shadow:inset 0 0 0 3px var(--red);background:var(--mark)}
+.c.sel{background:var(--mark)}
+.u{display:block;width:100%;height:100%;fill:var(--blue);stroke:#fff;stroke-width:.9;paint-order:stroke;pointer-events:none}
+.u.r{fill:var(--red)}
+.c.inc{outline:2px dashed #ff6a00;outline-offset:-3px}
+.c.core{background:#ff8c2a}
+#act{font:inherit;padding:8px 14px;margin-top:8px;cursor:pointer}
+#wrap{position:relative}
+#fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#fx>*{position:absolute;left:0;top:0}
+.c{padding:2%}
+.hp{position:absolute;left:8%;bottom:4%;height:3px;background:#7dff6b;outline:1px solid #0008}
+p{line-height:1.6;margin:8px 0;min-height:1.6em}
+#winbox{position:fixed;inset:0;z-index:20;background:#000c;display:grid;place-content:center;justify-items:center;gap:24px;text-align:center;padding:16px}
+#winbox[hidden]{display:none}
+#wintext{font-size:clamp(3rem,14vw,7rem);font-weight:900;color:#ffd23a;text-shadow:0 4px 0 #000}
+#again{font:700 1.3rem system-ui;padding:12px 28px;cursor:pointer}
+[hidden]{display:none!important}
+section{display:flex;flex-direction:column;gap:12px}
+#home,#tmenu,#setup,#multi{max-width:340px;margin:8vh auto 0;text-align:center}
+#home h1{font-size:2.6rem;margin:0 0 16px}
+.btn,.bar button,#act,#again,#home2{font:700 1.05rem system-ui,"Malgun Gothic",sans-serif;padding:12px 16px;border:2px solid var(--ink);border-radius:8px;background:transparent;color:var(--ink);cursor:pointer}
+.btn.main,#act,#again{background:#f2b705;color:#1f2a1c;border-color:#f2b705}
+#act:disabled{opacity:.45}
+#home2{color:#fff;border-color:#fff}
+label{display:flex;flex-direction:column;gap:6px;text-align:left;font-weight:700}
+select{font:inherit;padding:10px;border-radius:8px}
+#turn{flex:1;text-align:center;padding:10px;border-radius:8px;background:var(--blue);color:#fff}
+#turn[data-t="1"]{background:var(--red)}
+#g{display:grid;gap:4px;font-size:.85rem}
+#g div{display:grid;grid-template-columns:3em 1fr 8em;gap:8px;align-items:center}
+progress{width:100%;accent-color:#ff8c2a}
+#info{border-left:4px solid #f2b705;padding-left:10px;min-height:1.6em}
+#coach{background:#f2b705;color:#1f2a1c;border-radius:8px;padding:12px;line-height:1.6}
+#coach button{font:700 1rem system-ui;margin-top:8px;padding:8px 18px;cursor:pointer}
+.c.tip{outline:3px solid #fff;outline-offset:-3px;background:#f2b705}
+body{padding:8px 4px}
+#sc{border:2px solid var(--ink)}
+#board{border:0}
+.c{padding:1px}
+.c.tip,#act.glow{animation:pulse .8s infinite alternate}
+@keyframes pulse{to{filter:brightness(1.35);box-shadow:0 0 0 4px #ff6a00}}
+.c.tip{z-index:1}
+#coach{font-size:1.1rem}
+#game{gap:8px}
+.bar .ic{width:48px;height:48px;padding:10px;flex:none;display:grid;place-items:center}
+.ic svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#rules{width:min(94vw,440px);max-height:85vh;border:2px solid var(--ink);border-radius:12px;padding:16px;background:var(--bg);color:var(--ink);line-height:1.5}
+#rules::backdrop{background:#0008}
+#rules h2{margin:0}#rules h3{margin:16px 0 4px}#rules p{min-height:0;margin:4px 0}
+#rules ul{list-style:none;padding:0;margin:0}
+#rules li{display:flex;gap:10px;align-items:center;margin:8px 0}
+#rules i{flex:none;width:36px;height:36px;fill:var(--blue)}
+#close{width:100%;margin-top:12px}
+.c.pt{outline:3px double #6b5200;outline-offset:-4px;background:#e8d98a}
+.c.pt.p0{background:#9cc3f0}.c.pt.p1{background:#f0a9a2}
+.em{width:1.35em;height:1.35em;margin-right:8px;vertical-align:-.3em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#home h1 .em{width:1.6em;height:1.6em;margin:0}
+</style></head><body><main>
+<section id="home"><h1><svg class="em" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.3l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/></svg><br>현대전 체스</h1>
+<button class="btn main" id="start"><svg class="em" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l11 11M4 4v4M4 4h4M20 4L9 15M20 4v4M20 4h-4M6 14l4 4M18 14l-4 4M8 16l-4 4M16 16l4 4"/></svg>시작하기</button>
+<button class="btn" id="mstart"><svg class="em" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18"/></svg>멀티플레이로 시작하기</button>
+<button class="btn" id="tstart"><svg class="em" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5M22 9v6"/></svg>튜토리얼 보기</button></section>
+<section id="tmenu" hidden><h2><svg class="em" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5M22 9v6"/></svg>튜토리얼</h2>
+<button class="btn main" data-tut="0"><svg class="em" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a3 3 0 100 6 3 3 0 000-6zM12 10v6M5 16h14v4H5z"/></svg>기본 조작 (4단계)</button>
+<button class="btn" data-tut="1"><svg class="em" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h13l-3 4.5 3 4.5H5"/></svg>거점 점령전 (2단계)</button>
+<button class="btn" data-tut="2"><svg class="em" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/></svg>보급품 쟁탈전 (1단계)</button>
+<button class="btn" data-tut="3"><svg class="em" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a8 8 0 100 16 8 8 0 000-16zM12 9v4l3 2M9 2h6"/></svg>5분 속전 (1단계)</button>
+<button class="btn back"><svg class="em" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l-5 5 5 5M4 11h10a6 6 0 016 6v2"/></svg>뒤로</button></section>
+<section id="setup" hidden><h2><svg class="em" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M16 5v4M4 17h2M10 17h10M8 15v4"/></svg>전투 설정</h2>
+<label><span><svg class="em" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/></svg>판 크기</span><select id="size"><option value="10">작게 10×10 (빠른 전투)</option><option value="12" selected>보통 12×12</option><option value="16">크게 16×16 (긴 전투)</option></select></label>
+<label><span><svg class="em" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 8a4 4 0 100 8 4 4 0 000-8z"/></svg>모드</span><select id="md"><option value="0">섬멸전 (지휘관 격파)</option><option value="1">거점 점령전 (15점 먼저)</option><option value="2">보급품 쟁탈전 (5개 먼저)</option><option value="3">5분 속전 (작은 판·적은 병력)</option></select></label>
+<label><span><svg class="em" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4a3.5 3.5 0 100 7 3.5 3.5 0 000-7zM3 20c0-8 12-8 12 0M16 5a3 3 0 010 6M17 14c3 .5 4 3 4 6"/></svg>상대</span><select id="lv"><option value="0">2인 대전</option><option value="1">AI 왕초보</option><option value="2">AI 쉬움</option><option value="3" selected>AI 보통</option><option value="4">AI 어려움</option></select></label>
+<button class="btn main" id="go"><svg class="em" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>시작하기</button><button class="btn back"><svg class="em" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l-5 5 5 5M4 11h10a6 6 0 016 6v2"/></svg>뒤로</button></section>
+<section id="multi" hidden><h2><svg class="em" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18"/></svg>멀티플레이</h2><p><svg class="em" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></svg>온라인 대전은 준비 중입니다. 지금은 시작하기에서 2인 대전을 고르면 한 PC에서 함께 할 수 있어요.</p><button class="btn back"><svg class="em" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l-5 5 5 5M4 11h10a6 6 0 016 6v2"/></svg>뒤로</button></section>
+<section id="game" hidden>
+<div class="bar"><button class="back ic" aria-label="홈으로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v11h5v-6h4v6h5V10"/></svg></button><strong id="turn" aria-live="polite"></strong><button id="new" class="ic" aria-label="새 판"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 11-2.5-5.8M20 3v5h-5"/></svg></button><button id="mute" class="ic" aria-label="소리 켜기/끄기">🔊</button><button id="help" class="ic" aria-label="게임 규칙"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 8.5a3.5 3.5 0 115 3.2c-1 .5-1.5 1.2-1.5 2.3M12 19v1"/></svg></button></div>
+<div id="coach" hidden></div>
+<strong id="score" hidden></strong>
+<div id="g"></div>
+<div id="sc"><div id="wrap"><div id="board"></div><div id="fx"></div></div></div>
+<p id="info" aria-live="polite"></p>
+<button id="act" hidden></button>
+<dialog id="rules" aria-label="게임 규칙"><h2>게임 규칙</h2>
+<h3><svg class="em" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 01-10 0zM7 6H4c0 4 2 5 4 5M17 6h3c0 4-2 5-4 5M12 14v5M8 20h8"/></svg>이기는 법</h3><p>상대의 <b>별(지휘관)</b>을 격파하면 승리!</p>
+<p><b>거점 점령전</b>: 노란 거점 4곳에 말을 올려두면 내 차례가 끝날 때마다 1곳당 1점, 15점이면 승리.<br><b>보급품 쟁탈전</b>: 📦에 말을 옮기면 체력 회복, 특수무기 충전, 게이지 +20%. 5개면 승리. 나중에 두는 빨강은 1점을 갖고 시작해요.<br>두 모드 모두 지휘관을 격파해도 이겨요.</p>
+<p><b>5분 속전</b>: 작은 판에서 적은 병력으로 싸워요. 게이지가 2배 빨리 차고, 5분이 지나면 남은 체력 합이 많은 팀이 이겨요.</p>
+<h3><svg class="em" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 13V5a2 2 0 014 0v6l5 1.5V17l-2 4h-6l-5-7 2-2z"/></svg>내 차례</h3><p>말을 누르고 <b>이동, 공격, 필살기 중 하나만</b> 해요.<br>노란 테두리는 이동, 빨간 테두리는 공격이에요.<br>초록 막대(체력)가 다 없어지면 격파돼요.</p>
+<h3><svg class="em" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15a8 8 0 0116 0zM2 18h20"/></svg>유닛</h3><ul><li><i data-i="K"></i><span><b>지휘관</b> 체력 10 · 공격 3<br>1칸 이동, 바로 옆 공격</span></li><li><i data-i="P"></i><span><b>보병</b> 체력 4 · 공격 2<br>1칸 이동, 바로 옆 공격</span></li><li><i data-i="T"></i><span><b>전차</b> 체력 9 · 공격 4<br>가로·세로 3칸 이동과 공격, 받는 피해 -1</span></li><li><i data-i="S"></i><span><b>저격수</b> 체력 4 · 공격 4<br>1칸 이동, 직선·대각선 2~5칸 공격 (바로 옆은 못 쏨)</span></li><li><i data-i="F"></i><span><b>전투기</b> 체력 6 · 공격 4<br>직선·대각선 4칸 비행, 3칸 공격</span></li><li><i data-i="H"></i><span><b>헬기</b> 체력 7 · 공격 3<br>가로+세로 합쳐 4칸 비행, 주변 2칸 공격</span></li><li><i data-i="A"></i><span><b>자주포</b> 체력 5 · 공격 3<br>1칸 이동, 3~5칸 포격, 주변 적 피해 1</span></li><li><i data-i="M"></i><span><b>의무병</b> 체력 4<br>2칸 이동, 바로 옆 아군 3 회복</span></li><li><i data-i="D"></i><span><b>방공차</b> 체력 7 · 공격 3<br>2칸 이동·공격, 3칸 안의 드론·미사일을 2번 막음</span></li><li><i data-i="E"></i><span><b>공병</b> 체력 4 · 공격 2<br>1칸 이동, 지뢰 2개(밟으면 피해 4), 옆 바위 제거</span></li></ul><p>전투기와 헬기는 바위와 말을 <b>넘어가고</b>, 다른 말은 막혀요.</p>
+<h3><svg class="em" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2 6 6-2-3 5 5 3-6 1 1 6-5-4-5 4 1-6-6-1 5-3-3-5 6 2z"/></svg>필살기</h3><p><b>자폭 드론</b>: 저격수를 누르고 드론 버튼. 6칸 안의 적에게 피해 5. 저격수마다 2번.</p>
+<p><b>미사일</b>: 게이지가 100%면 지휘관을 누르고 미사일 버튼. 3×3칸, 가운데 피해 6, 주변 3. 팀당 2번. <b>아군도 맞아요!</b><br>게이지는 행동할 때마다 10%, 준 피해 1마다 5% 차요.</p>
+<button id="close" class="btn main">확인</button></dialog>
+</section>
+<div id="winbox" role="alertdialog" aria-labelledby="wintext" hidden><div id="wintext"></div><button id="again"><svg class="em" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 11-2.5-5.8M20 3v5h-5"/></svg>다시 하기</button><button id="home2" class="back"><svg class="em" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v11h5v-6h4v6h5V10"/></svg>홈으로</button></div>
+</main>
+<script>
+let gm=0,score=[0,0],pts=[],crates=[],acts=0,N=12,tut=-1,waiting=false;const D=[[1,0],[-1,0],[0,1],[0,-1]],X=[[1,1],[1,-1],[-1,1],[-1,-1]];
+const T={K:['지','지휘관',10,3],F:['전','전투기',6,4],T:['차','전차',9,4],S:['저','저격수',4,4],H:['헬','공격 헬기',7,3],P:['보','보병',4,2],A:['자','자주포',5,3],M:['의','의무병',4,0],D:['방','방공차',7,3],E:['공','공병',4,2]};
+const $=id=>document.getElementById(id);
+const I={
+A:'<path d="M3 15h15a3 3 0 010 6H3a3 3 0 010-6zM6 9h8v5H6zM12 9l10-7 1.5 2-9 8z"/>',
+M:'<path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z"/>',
+D:'<path d="M2 15h20v4H2zM6 19h3v3H6zM15 19h3v3h-3zM7 13l7-11 3 2-6 10zM12 14l7-9 3 2-6 8z"/>',
+E:'<path d="M14 2l8 8-3 3-3-3-10 12-4-4 12-10-3-3z"/>',
+K:'<path d="M12 2l2.6 6.2 6.7.5-5.1 4.4 1.6 6.600L12 16.100l-5.800 3.600 1.600-6.600-5.100-4.400 6.700-.5z"/><path d="M5 21h14v2H5z"/>',
+F:'<path d="M12 1l1.700 5v4l8.300 5v2.500l-8.300-2.500v4l3 2.500V23l-4.700-1.500L7.300 23v-1.500l3-2.500v-4L2 17.500V15l8.300-5V6z"/>',
+T:'<path d="M8 7h7l2 4h3.500l1.500 3H2l1.500-3H7zM15 8h8v1.800h-7z"/><path d="M4 15h16a3 3 0 010 6H4a3 3 0 010-6zm1 2a1 1 0 100 2 1 1 0 000-2zm7 0a1 1 0 100 2 1 1 0 000-2zm7 0a1 1 0 100 2 1 1 0 000-2z" fill-rule="evenodd"/>',
+S:'<path d="M1 14l5-2h6v-1h11v2h-8v2h-4l-1 5H7l1-5-3 1-3 2zM7 7h9v3H7zM9 10h2v2H9zM13 10h2v1h-2z"/>',
+H:'<path d="M2 4h20v1.800H2zM11 5h2v4h-2z"/><path d="M8 9h6c4 0 6 3 6 6h-9l-3-3-5-1-1-4h2l1.500 2H8zM8 18h13v1.500H8zM11 15h1.500v3H11zM16 15h1.500v3H16z"/>',
+P:'<path d="M5 9a7 7 0 0114 0l2 2v1.500H3V11z"/><path d="M8 13.500h8a4 4 0 01-8 0zM3 23c0-4 3-5.500 6-5.500l3 2 3-2c3 0 6 1.500 6 5.500z"/>'
+};
+let g,turn,sel,opts,over;
+function make(t,s){return{t,s,hp:T[t][2],d:2}}
+let mode='',gauge,ammo,strikes,mines,win,busy=false;
+const slow=matchMedia('(prefers-reduced-motion: reduce)').matches?.3:1;
+const cell=(x,y)=>$('board').children[y*N+x];
+const pos=(x,y)=>{const c=cell(x,y);return[c.offsetLeft+c.offsetWidth/2,c.offsetTop+c.offsetHeight/2,c.offsetWidth]};
+function el(css,w,h,html=''){const e=document.createElement('div');e.style.cssText='width:'+w+'px;height:'+h+'px;'+css;e.innerHTML=html;$('fx').append(e);return e}
+const at=(px,py,w,h,r=0,s=1)=>'translate('+(px-w/2)+'px,'+(py-h/2)+'px) rotate('+r+'deg) scale('+s+')';
+async function play(e,frames,ms,keep){const a=e.animate(frames,{duration:ms*slow,fill:'forwards'});await a.finished;if(!keep)e.remove()}
+function puff(px,py,size,color,ms){return play(el('border-radius:50%;background:'+color,size,size),[{transform:at(px,py,size,size,0,.2),opacity:1},{transform:at(px,py,size,size,0,1.3),opacity:0}],ms)}
+function boom(x,y,k=1){snd(500,.6*k,true,.5);const[px,py,s]=pos(x,y);puff(px,py,s*2.4*k,'radial-gradient(#fff,#ffd23a 30%,#ff5a00 60%,transparent 72%)',500);puff(px,py-s*.4,s*2*k,'#4449',900);
+ for(let i=0;i<10*k;i++){const a=Math.random()*7,r=s*(.8+Math.random())*k;play(el('background:#ffb000',4,4),[{transform:at(px,py,4,4),opacity:1},{transform:at(px+Math.cos(a)*r,py+Math.sin(a)*r,4,4),opacity:0}],550)}}
+function shake(){$('wrap').animate([0,-9,8,-7,5,-3,0].map(v=>({transform:'translate('+v+'px,'+(-v/2)+'px)'})),{duration:450*slow})}
+async function fly(a,b,w,h,color,ms,smoke,arc=0){
+ const r=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI,f=[];
+ for(let i=0;i<=10;i++){const t=i/10;f.push({transform:at(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-Math.sin(t*Math.PI)*arc,w,h,r)})}
+ let n=0;const tm=smoke&&setInterval(()=>{const t=Math.min(1,++n*35/(ms*slow));puff(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-Math.sin(t*Math.PI)*arc,h*2.5,'#ddda',600)},35);
+ await play(el('border-radius:9px;background:'+color,w,h),f,ms);clearInterval(tm);
+}
+let ac,mute=false;
+document.addEventListener('pointerdown',()=>{try{ac=ac||new AudioContext();ac.resume()}catch(e){}});
+function snd(f,d,noise,v=.2){if(!ac||mute)return;const t=ac.currentTime,gn=ac.createGain();gn.gain.setValueAtTime(v,t);gn.gain.exponentialRampToValueAtTime(.001,t+d);gn.connect(ac.destination);
+ let n;if(noise){const b=ac.createBuffer(1,ac.sampleRate*d,ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;n=ac.createBufferSource();n.buffer=b;const fl=ac.createBiquadFilter();fl.frequency.value=f;n.connect(fl);fl.connect(gn)}
+ else{n=ac.createOscillator();n.type='square';n.frequency.setValueAtTime(f,t);n.frequency.exponentialRampToValueAtTime(f/2,t+d);n.connect(gn)}
+ n.start(t);n.stop(t+d)}
+async function move(u,sx,sy,x,y){
+ snd(u.t==='T'?200:u.t==='F'?2500:u.t==='H'?500:900,u.t==='T'?1.4:u.t==='F'||u.t==='H'?.8:.15,true,u.t==='T'?.5:.15);
+ const a=pos(sx,sy),b=pos(x,y),s=a[2],src=cell(sx,sy).querySelector('svg'),e=el('',s,s,src.outerHTML);
+ src.style.visibility='hidden';
+ const dx=b[0]-a[0],dy=b[1]-a[1],dist=Math.hypot(dx,dy)/s,head=Math.atan2(dx,-dy)*180/Math.PI,f=[];
+ const jet=u.t==='F',tank=u.t==='T',heli=u.t==='H';
+ const ms=tank?650*dist+300:jet?350+70*dist:heli?500+200*dist:450*dist;
+ const n=tank?Math.round(ms/45):30;
+ let dust=0;const tm=(tank||jet)&&setInterval(()=>{const r=e.getBoundingClientRect(),o=$('fx').getBoundingClientRect(),px=r.left+r.width/2-o.left,py=r.top+r.height/2-o.top;
+  if(tank)puff(px-Math.sign(dx)*s/2,py+s*.3-Math.sign(dy)*s/2,s*.7,'#8a7a55cc',600);else puff(px-dx/dist/s*s*.5,py-dy/dist/s*s*.5,s*.6,'radial-gradient(#fff,#ff8a00,transparent 70%)',400)},tank?110:30);
+ for(let i=0;i<=n;i++){const t=i/n,q=jet?t*t:t;let px=a[0]+dx*q,py=a[1]+dy*q,r=0,z=1;
+  if(tank){px+=i%2?1.8:-1.8;py+=i%3-1;r=i%2?3:-3}
+  else if(jet){r=head;z=1+Math.sin(t*Math.PI)*.9}
+  else if(heli){z=1+Math.sin(t*Math.PI)*.6;r=Math.sin(t*Math.PI)*Math.sign(dx)*14;py+=Math.sin(t*25)*2}
+  else py-=Math.abs(Math.sin(t*Math.PI*Math.max(2,Math.round(dist*2))))*s*.2;
+  f.push({transform:at(px,py,s,s,r,z)})}
+ await play(e,f,ms,true);clearInterval(tm);e.remove();
+}
+async function shoot(u,sx,sy,x,y){
+ if(u.t==='M'){snd(660,.3);const b=pos(x,y);await puff(b[0],b[1],b[2]*2,'#4dff7acc',600);return}
+ snd(u.t==='T'||u.t==='A'?150:1200,u.t==='T'||u.t==='A'?.4:.15,u.t!=='S',.4);
+ if(u.t==='A'){const a=pos(sx,sy),b=pos(x,y),s=a[2];await fly(a,b,s*.4,s*.25,'#222',900,true,s*4);boom(x,y,1.5);shake();return}
+ const a=pos(sx,sy),b=pos(x,y),s=a[2];
+ const flash=()=>puff(a[0],a[1],s*1.4,'radial-gradient(#fff,#ffd23a,transparent 70%)',250);
+ if(u.t==='T'){flash();cell(sx,sy).animate([{transform:'none'},{transform:'translate('+(a[0]-b[0])/12+'px,'+(a[1]-b[1])/12+'px)'},{transform:'none'}],{duration:300});await fly(a,b,s*.5,s*.22,'#222',450,true);shake()}
+ else if(u.t==='F'||u.t==='H'){flash();await fly(a,b,s*.7,s*.16,'#fff',650,true)}
+ else if(u.t==='S'){flash();await fly(a,b,s*1.6,3,'#fff27a',220)}
+ else for(let i=0;i<4;i++){flash();await fly(a,b,s*.35,3,'#ffd23a',160)}
+ boom(x,y,u.t==='T'?1.2:.7);await new Promise(r=>setTimeout(r,300*slow));
+}
+async function animate(u,sx,sy,x,y,kind,hit){
+ const a=pos(sx,sy),b=pos(x,y),s=a[2];
+ if(kind==='mine'){snd(300,.2);return}
+ if(kind==='missile'){snd(1500,1.1,true,.4);puff(a[0],a[1],s*2,'#dddc',900);await fly(a,b,s*1.3,s*.35,'#eee',1100,true,s*3)}
+ else if(kind==='drone'){await fly(a,b,s*.7,s*.7,'radial-gradient(#111 30%,transparent 32%),conic-gradient(#222 25%,transparent 0 50%,#222 0 75%,transparent 0)',1400,false,s*2);boom(x,y,1.1);shake()}
+ else if(hit)await shoot(u,sx,sy,x,y);
+ else await move(u,sx,sy,x,y);
+}
+function hurt(x,y,n){const q=g[y][x];if(!q||q==='#')return'';const d=n-(q.t==='T'?1:0);q.hp-=d;const[px,py,s]=pos(x,y);
+ play(el('font:700 '+s*.6+'px system-ui;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000;text-align:center',s,s,'-'+d),[{transform:at(px,py,s,s),opacity:1},{transform:at(px,py-s*1.3,s,s),opacity:0}],1100);
+ if(q.hp<=0){g[y][x]=null;boom(x,y,1.3)}return' '+T[q.t][1]+' 피해 '+d+(q.hp>0?'.':', 격파.')}
+function intercept(x,y,by){const a=units(1-by).find(([i,j,q])=>q.t==='D'&&q.d>0&&cheb(i,j,x,y)<=3);if(!a)return false;a[2].d--;boom(x,y,.8);return true}
+async function land(){
+ let msg='';
+ for(const k of strikes.filter(k=>k.s===turn)){
+  msg+=' 미사일 착탄!';
+  const s=pos(k.x,k.y)[2];
+  if(intercept(k.x,k.y,k.s)){msg=' 방공차가 미사일을 요격했습니다.';continue}
+  boom(k.x,k.y,2.2);shake();
+  for(let b=k.y-1;b<=k.y+1;b++)for(let a=k.x-1;a<=k.x+1;a++)if(inb(a,b)){if(g[b][a]==='#')g[b][a]=null;else msg+=hurt(a,b,a===k.x&&b===k.y?6:3)}
+  await new Promise(r=>setTimeout(r,600*slow));
+ }
+ strikes=strikes.filter(k=>k.s!==turn);return msg;
+}
+$('act').onclick=()=>{
+ const u=g[sel[1]][sel[0]];
+ if(mode){mode='';opts=moves(...sel);$('info').textContent='취소했습니다.';return draw()}
+ mode=u.t==='K'?'missile':u.t==='S'?'drone':'mine';opts=[];
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const q=g[y][x];
+  if(mode==='missile')opts.push([x,y,false]);
+  else if(mode==='mine'){if(!q&&cheb(x,y,...sel)===1&&!mines.some(k=>k.x===x&&k.y===y&&k.s===turn))opts.push([x,y,false])}
+  else if(q&&q!=='#'&&q.s!==turn&&Math.max(Math.abs(x-sel[0]),Math.abs(y-sel[1]))<=6)opts.push([x,y,true])}
+ $('info').textContent=mode==='mine'?'지뢰를 묻을 옆 칸을 고르세요.':mode==='missile'?'미사일이 떨어질 중심 칸을 고르세요.':opts.length?'드론으로 공격할 적을 고르세요.':'드론 사거리 안에 적이 없습니다.';draw();
+};
+function spawn(){for(let i=0;i<60;i++){const x=Math.random()*N|0,y=N/2-1,a=N-1-x;if(!g[y][x]&&!g[y+1][a]&&!crates.some(c=>c[0]===x&&c[1]===y)){crates.push([x,y],[a,y+1]);return}}}
+let left=300;
+const clock=()=>'남은 시간 '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+' · 끝나면 남은 체력 합이 많은 팀 승리';
+setInterval(()=>{
+ if(gm!==3||tut>=0||over||$('game').hidden||$('rules').open)return;
+ if(left>0){left--;$('score').textContent=clock()}
+ if(left||busy)return;
+ const hp=[0,1].map(k=>units(k).reduce((n,u)=>n+u[2].hp,0));
+ over=true;win=hp[0]>hp[1]?'파랑 팀 승리!':hp[1]>hp[0]?'빨강 팀 승리!':'무승부';
+ clearTimeout(botT);botT=0;sel=null;opts=[];mode='';draw();
+},1000);
+function reset(){
+ if(busy)return;clearTimeout(botT);botT=0;waiting=false;if(tut>=0)return tutLoad();
+ N=+$('md').value===3?10:+$('size').value;$('board').style.gridTemplateColumns='repeat('+N+',1fr)';
+ g=Array.from({length:N},()=>Array(N).fill(null));
+ const o=(N-8)/2;
+ ['T','H','S','F','K','S','H','T'].forEach((t,i)=>{g[0][o+i]=make(t,1);g[N-1][o+i]=make(t,0)});
+[['A',o-1,0],['D',o+8,0],['M',0,1],['E',N-1,1]].forEach(([t,x,r])=>{g[r][x]=make(t,1);g[N-1-r][x]=make(t,0)});
+ for(let x=1;x<N-1;x++){g[1][x]=make('P',1);g[N-2][x]=make('P',0)}
+ const pairs={10:3,12:4,16:7}[N];let n=0;while(n<pairs){const x=Math.random()*N|0,y=3+(Math.random()*(N/2-3)|0);if(!g[y][x]){g[y][x]=g[N-1-y][N-1-x]='#';n++}}
+ mode='';ammo=[2,2];gauge=[0,0];strikes=[];mines=[];
+ gm=+$('md').value;score=[0,gm===2?1:0];acts=0;crates=[];const h=N/2;
+ pts=gm===1?[[2,h-1],[N-3,h],[N-3,h-1],[2,h]]:[];pts.forEach(([x,y])=>g[y][x]=null);
+ if(gm===2)spawn();
+ left=300;
+ if(gm===3){g=Array.from({length:N},()=>Array(N).fill(null));
+  ['T','S','F','K','H','A'].forEach((t,i)=>{g[1][i+2]=make(t,1);g[8][i+2]=make(t,0)});
+  [2,4,5,7].forEach(x=>{g[2][x]=make('P',1);g[7][x]=make('P',0)});
+  let r=0;while(r<2){const x=Math.random()*N|0;if(!g[4][x]){g[4][x]=g[5][9-x]='#';r++}}}turn=0;sel=null;opts=[];over=false;$('info').textContent='';draw();
+}
+const inb=(x,y)=>x>=0&&y>=0&&x<N&&y<N;
+function moves(x,y){
+ const u=g[y][x],out=[];
+ const go=(a,b)=>{if(!g[b][a])out.push([a,b,false])};
+ const foe=(a,b)=>{const q=g[b][a];if(q&&q!=='#'&&q.s!==u.s)out.push([a,b,true])};
+ if(u.t==='H'){
+  for(let b=0;b<N;b++)for(let a=0;a<N;a++){
+   if(Math.abs(a-x)+Math.abs(b-y)<=4)go(a,b);
+   if(Math.max(Math.abs(a-x),Math.abs(b-y))<=2)foe(a,b)}
+  return out;
+ }
+ const near=D.concat(X);
+ if(u.t==='A'){near.forEach(([i,j])=>{if(inb(x+i,y+j))go(x+i,y+j)});for(let b=0;b<N;b++)for(let a=0;a<N;a++){const d=Math.max(Math.abs(a-x),Math.abs(b-y));if(d>=3&&d<=5)foe(a,b)}return out}
+ if(u.t==='M'){near.forEach(([i,j])=>{for(let k=1;k<=2;k++){const a=x+i*k,b=y+j*k;if(!inb(a,b))break;const q=g[b][a];if(k===1&&q&&q!=='#'&&q.s===u.s&&q.hp<T[q.t][2])out.push([a,b,true]);if(q)break;go(a,b)}});return out}
+ if(u.t==='E')near.forEach(([i,j])=>{if(inb(x+i,y+j)&&g[y+j][x+i]==='#')out.push([x+i,y+j,true])});
+ const [ds,mv,min,max]={D:[D,2,1,2],E:[near,1,1,1],K:[D.concat(X),1,1,1],P:[D.concat(X),1,1,1],T:[D,3,1,3],S:[D.concat(X),1,2,5],F:[D.concat(X),4,1,3]}[u.t];
+ const air=u.t==='F';
+ ds.forEach(([dx,dy])=>{
+  for(let i=1;i<=mv;i++){const a=x+dx*i,b=y+dy*i;if(!inb(a,b)||(!air&&g[b][a]))break;go(a,b)}
+  for(let i=1;i<=max;i++){const a=x+dx*i,b=y+dy*i;if(!inb(a,b))break;if(i>=min)foe(a,b);if(!air&&g[b][a])break}
+ });
+ return out;
+}
+async function click(x,y,byBot){
+ if(over||busy||waiting||(+$('lv').value&&turn===1&&!byBot))return;
+ const m=opts.find(o=>o[0]===x&&o[1]===y),q=g[y][x];
+ if(m){
+  const [sx,sy]=sel,u=g[sy][sx];let msg='';
+  if(tut>=0&&!(STEPS[tut].t===u.t&&STEPS[tut].ok(mode)&&x===STEPS[tut].to[0]&&y===STEPS[tut].to[1])){$('info').textContent='반짝이는 곳을 눌러 주세요.';mode='';sel=null;opts=[];return draw()}
+  const foeHp=()=>g.flat().reduce((n,k)=>n+(k&&k!=='#'&&k.s!==turn?k.hp:0),0),before=foeHp(),fired=mode==='missile';
+  busy=true;$('act').hidden=true;
+  await animate(u,sx,sy,x,y,mode,m[2]);
+  if(mode==='missile'){ammo[turn]--;strikes.push({x,y,s:turn});msg='미사일 발사.'}
+  else if(mode==='drone'){u.d--;msg=intercept(x,y,turn)?'방공차가 드론을 요격했습니다.':'자폭 드론 명중:'+hurt(x,y,5)}
+  else if(mode==='mine'){u.d--;mines.push({x,y,s:turn});msg='지뢰를 설치했습니다.'}
+  else if(m[2]&&u.t==='M'){const t=g[y][x];t.hp=Math.min(T[t.t][2],t.hp+3);msg=T[t.t][1]+' 치료 완료.'}
+  else if(m[2]&&g[y][x]==='#'){g[y][x]=null;msg='바위를 제거했습니다.'}
+  else if(m[2]&&u.t==='A'){msg='자주포 포격:'+hurt(x,y,3);D.concat(X).forEach(([i,j])=>{const q=inb(x+i,y+j)&&g[y+j][x+i];if(q&&q!=='#'&&q.s!==turn)msg+=hurt(x+i,y+j,1)})}
+  else if(m[2])msg=T[u.t][1]+'의 공격:'+hurt(x,y,T[u.t][3]);
+  else{g[y][x]=u;g[sy][sx]=null;
+   const i=mines.findIndex(k=>k.x===x&&k.y===y&&k.s!==turn);
+   if(i>=0&&u.t!=='F'&&u.t!=='H'){mines.splice(i,1);boom(x,y);msg='지뢰 폭발!'+hurt(x,y,4)}
+   const j=crates.findIndex(c=>c[0]===x&&c[1]===y);
+   if(j>=0&&g[y][x]===u){crates.splice(j,1);score[turn]++;u.hp=T[u.t][2];u.d=2;gauge[turn]=Math.min(100,gauge[turn]+20);msg+=' 보급품 획득! 체력·특수무기 충전, 게이지 +20%.'}}
+  sel=null;opts=[];mode='';draw();msg+=await land();gauge[turn]=fired?0:Math.min(100,gauge[turn]+(gm===3?2:1)*(10+5*Math.max(0,before-foeHp())));if(gm===1){const n=pts.filter(([a,b])=>g[b][a]&&g[b][a].s===turn).length;score[turn]+=n;if(n)msg+=' 거점 점수 +'+n}
+  if(gm===2&&++acts%4===0&&crates.length<3)spawn();
+  turn=1-turn;
+  const alive=[0,1].map(s=>g.flat().some(k=>k&&k.t==='K'&&k.s===s));
+  if(!alive[0]||!alive[1]){over=true;win=alive[0]?'파랑 팀 승리!':alive[1]?'빨강 팀 승리!':'무승부'}
+  const w=score.findIndex(v=>v>=(gm===1?15:5));if(gm&&!over&&w>=0){over=true;win=(w?'빨강':'파랑')+' 팀 승리!'}
+  $('info').textContent=msg;busy=false;
+  if(tut>=0){turn=0;tutDone()}
+ }else if(q&&q!=='#'&&q.s===turn){
+  mode='';sel=[x,y];opts=moves(x,y);const t=T[q.t];
+  $('info').textContent=t[1]+' | 체력 '+q.hp+'/'+t[2]+' | 공격력 '+t[3]+' | '+{A:'이동 1, 포격 3~5(주변 피해 1)',M:'이동 2, 옆 아군 체력 3 회복',D:'직선 이동·사격 2, 3칸 안의 드론·미사일 요격 2번',E:'이동·사거리 1, 지뢰 2개, 옆 바위 제거',K:'이동 1, 사거리 1',P:'이동 1, 사거리 1',T:'직선 이동 3, 직선 사거리 3, 장갑(피해 1 감소)',S:'이동 1, 사거리 2~5',F:'비행 4, 사거리 3(장애물 무시)',H:'비행 4, 사거리 2(장애물 무시)'}[q.t];
+ }else{
+  mode='';sel=null;opts=[];
+  $('info').textContent=q&&q!=='#'?'상대 '+T[q.t][1]+' | 체력 '+q.hp+'/'+T[q.t][2]:'';
+ }
+ draw();
+}
+function draw(){
+ const b=$('board');b.innerHTML='';
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+  const q=g[y][x],c=document.createElement('button'),o=opts.find(o=>o[0]===x&&o[1]===y);
+  c.className='c'+((x+y)%2?' alt':'')+(q==='#'?' rock':'')+(o?(o[2]?' hit':' move'):'')+(sel&&sel[0]===x&&sel[1]===y?' sel':'')+(strikes.some(k=>Math.abs(k.x-x)<=1&&Math.abs(k.y-y)<=1)?' inc':'')+(strikes.some(k=>k.x===x&&k.y===y)?' core':'');
+  c.setAttribute('aria-label',(y+1)+'행 '+(x+1)+'열 '+(q==='#'?'장애물':q?(q.s?'빨강 ':'파랑 ')+T[q.t][1]:'빈 칸'));
+  if(q&&q!=='#')c.innerHTML='<svg class="u'+(q.s?' r':'')+'" viewBox="0 0 24 24" aria-hidden="true">'+I[q.t]+'</svg><i class="hp" style="width:'+84*q.hp/T[q.t][2]+'%"></i>';
+  const st=STEPS[tut],picked=st&&sel&&g[sel[1]][sel[0]]&&g[sel[1]][sel[0]].t===st.t;
+  if(st&&!waiting&&!busy&&(picked?(!st.btn||mode)&&x===st.to[0]&&y===st.to[1]:q&&q!=='#'&&!q.s&&q.t===st.t))c.classList.add('tip');
+  if(!q&&mines.some(k=>k.x===x&&k.y===y&&(k.s===0||(!+$('lv').value&&k.s===turn))))c.textContent='💣';
+  if(pts.some(k=>k[0]===x&&k[1]===y))c.classList.add('pt',...(q&&q!=='#'?['p'+q.s]:[]));
+  if(!q&&crates.some(k=>k[0]===x&&k[1]===y))c.textContent='📦';
+  c.onclick=()=>click(x,y);b.append(c);
+ }
+ $('turn').dataset.t=turn;
+ const st=STEPS[tut];let ph=-1;
+ if(st&&!waiting&&!busy){ph=!(sel&&g[sel[1]][sel[0]]&&g[sel[1]][sel[0]].t===st.t)?0:st.btn&&!mode?1:2;$('coach').innerHTML='<b>'+(tut+1)+'/'+STEPS.length+' '+st.name+'</b><br>👉 '+st.say[ph]}
+ $('act').classList.toggle('glow',ph===1);
+ setTimeout(()=>{const e=$('score');e.hidden=!gm;e.textContent=gm===3?clock():(gm===1?'🚩 거점 점수':'📦 보급품')+' · 파랑 '+score[0]+' : '+score[1]+' 빨강 (목표 '+(gm===1?15:5)+')'});$('winbox').hidden=!over;if(over)$('wintext').textContent=win;
+ plan();$('turn').textContent=over?win:(turn?'빨강':'파랑')+' 팀 차례';
+ const u=sel&&g[sel[1]][sel[0]],n=u?(u.t==='K'?ammo[u.s]:u.t==='S'||u.t==='E'?u.d:0):0,a=$('act');
+ a.hidden=over||!n;a.disabled=!!u&&u.t==='K'&&gauge[u.s]<100;
+ $('g').innerHTML=[0,1].map(k=>'<div><b>'+(k?'빨강':'파랑')+'</b><progress max="100" value="'+gauge[k]+'"></progress><span>'+(ammo[k]?'미사일 '+gauge[k]+'% ('+ammo[k]+'발)':'미사일 소진')+'</span></div>').join('');a.textContent=mode?'취소':(u&&u.t==='K'?'미사일 요청':u&&u.t==='E'?'지뢰 설치':'자폭 드론 발사')+' (남은 '+n+')';
+}
+let botT=0;
+const V={A:8,M:6,D:7,E:5,K:100,F:9,H:7,T:7,S:6,P:3};
+function plan(){if(tut<0&&!$('game').hidden&&+$('lv').value&&turn===1&&!over&&!busy&&!botT)botT=setTimeout(bot,600)}
+const units=s=>{const l=[];g.forEach((r,y)=>r.forEach((q,x)=>{if(q&&q!=='#'&&q.s===s)l.push([x,y,q])}));return l};
+const cheb=(a,b,x,y)=>Math.max(Math.abs(a-x),Math.abs(b-y));
+function worth(q,n){const d=Math.min(q.hp,n-(q.t==='T'?1:0));return d*(q.t==='K'?6:V[q.t]/3)+(d>=q.hp?V[q.t]*3:0)}
+function danger(x,y,u){let sum=0,max=0;units(0).forEach(([a,b,q])=>{if(moves(a,b).some(m=>m[2]&&m[0]===x&&m[1]===y)){const w=worth(u,T[q.t][3]);sum+=w;max=Math.max(max,w)}});return max+(sum-max)*.3}
+function bot(){
+ botT=0;const lv=+$('lv').value;if(!lv||over||busy||turn!==1)return;
+ const list=[],foes=units(0);
+ units(1).forEach(([sx,sy,u])=>{
+  moves(sx,sy).forEach(([x,y,hit])=>list.push({sx,sy,u,x,y,hit,mode:''}));
+  if(u.t==='S'&&u.d)foes.forEach(([x,y])=>{if(cheb(x,y,sx,sy)<=6)list.push({sx,sy,u,x,y,hit:true,mode:'drone'})});
+  if(u.t==='K'&&ammo[1]&&gauge[1]>=100)for(let y=0;y<N;y++)for(let x=0;x<N;x++)list.push({sx,sy,u,x,y,hit:false,mode:'missile'});
+ });
+ if(!list.length){turn=0;return draw()}
+ const any=l=>l[Math.random()*l.length|0];
+ const score=m=>{
+  const{sx,sy,u,x,y}=m;
+  if(m.mode==='missile'){let v=-12;units(0).concat(units(1)).forEach(([a,b,q])=>{if(cheb(a,b,x,y)<=1){const w=worth(q,a===x&&b===y?6:3);v+=q.s?-w*1.5:w}});return v}
+  if(m.hit&&u.t==='M')return 20+(T[g[y][x].t][2]-g[y][x].hp)*3;
+  if(m.hit&&g[y][x]==='#')return 1;
+  if(m.hit)return 20+worth(g[y][x],m.mode?5:T[u.t][3])-(m.mode?6:0);
+  const near=(a,b)=>Math.min(...foes.map(f=>cheb(a,b,f[0],f[1])));
+  let v=(near(sx,sy)-near(x,y))*(u.t==='K'?-1:2)+Math.random()*3;
+  if(gm){
+   const goals=gm===1?pts.filter(([a,b])=>!(g[b][a]&&g[b][a].s===1)):crates;
+   if(goals.length&&u.t!=='K'){const d=(a,b)=>Math.min(...goals.map(k=>cheb(a,b,k[0],k[1])));v+=(d(sx,sy)-d(x,y))*3;if(d(x,y)===0)v+=18}
+   if(pts.some(k=>k[0]===sx&&k[1]===sy))v-=14;
+  }
+  if(lv===4){
+   const before=danger(sx,sy,u);g[y][x]=u;g[sy][sx]=null;
+   v+=before-danger(x,y,u);
+   if(moves(x,y).some(k=>k[2]))v+=6;
+   g[sy][sx]=u;g[y][x]=null;
+  }
+  return v;
+ };
+ const walk=list.filter(m=>!m.hit&&!m.mode),atk=list.filter(m=>m.hit);
+ const best=l=>l.map(m=>[score(m),m]).sort((a,b)=>b[0]-a[0])[0][1];
+ let p;
+ if(lv===1)p=atk.length&&Math.random()<.1?any(atk):any(walk.length&&Math.random()<.95?walk:list);
+ else if(lv===2)p=atk.length&&Math.random()<.5?any(atk):any(walk.length?walk:list);
+ else p=best(list);
+ sel=[p.sx,p.sy];mode=p.mode;opts=[[p.x,p.y,p.hit]];click(p.x,p.y,true);
+}
+let STEPS=[
+{name:'이동하기',t:'P',to:[4,6],put:[['P',0,4,7]],say:['반짝이는 <b>파란 보병</b>을 누르세요.','','반짝이는 <b>빈칸</b>을 누르면 이동해요.'],done:'이동 성공! 한 차례에는 한 가지만 할 수 있어요.',ok:md=>!md},
+{name:'공격하기',t:'T',to:[4,5],put:[['T',0,4,8],['P',1,4,5]],say:['반짝이는 <b>파란 전차</b>를 누르세요.','','반짝이는 <b>빨간 적</b>을 누르면 쏴요.'],done:'명중! 초록 막대(체력)가 다 없어지면 격파예요.',ok:md=>!md},
+{name:'자폭 드론',t:'S',btn:true,to:[4,3],put:[['S',0,4,7],['T',1,4,3]],rock:[4,5],say:['적 전차가 바위 뒤에 있어요. <b>파란 저격수</b>를 누르세요.','판 아래의 <b>자폭 드론 발사</b> 버튼을 누르세요.','반짝이는 <b>적 전차</b>를 누르세요.'],done:'드론은 바위를 넘어가요! 저격수마다 2번 쓸 수 있어요.',ok:md=>md==='drone'},
+{name:'미사일',t:'K',btn:true,to:[4,2],put:[['P',1,3,2],['P',1,4,2],['P',1,5,2]],gauge:100,say:['게이지가 100%예요. <b>파란 별(지휘관)</b>을 누르세요.','판 아래의 <b>미사일 요청</b> 버튼을 누르세요.','반짝이는 <b>가운데 적</b>을 누르세요.'],done:'한 번에 여러 적을 맞혔어요! 게이지는 싸울수록 빨리 차요.',ok:md=>md==='missile'}];
+const TUTS=[STEPS,
+[{name:'거점 점령',t:'T',gm:1,pts:[[4,5]],to:[4,5],put:[['T',0,4,8]],say:['<b>파란 전차</b>를 누르세요.','','노란 <b>거점</b>으로 이동하세요.'],done:'1점! 말이 거점에 있으면 내 차례마다 1점씩 쌓여요.',ok:md=>!md},
+{name:'거점 뺏기',t:'T',gm:1,pts:[[4,5]],to:[4,5],put:[['T',0,4,8],['P',1,4,5]],say:['<b>파란 전차</b>를 누르세요.','','거점 위의 <b>적</b>을 쏘세요.'],done:'적이 사라졌어요. 이제 거점을 차지할 수 있어요.',ok:md=>!md,end:'15점을 먼저 모으거나 적의 별을 격파하면 승리!'}],
+[{name:'보급품 먹기',t:'P',gm:2,crates:[[4,6]],to:[4,6],put:[['P',0,4,7,1]],say:['체력이 줄어든 <b>파란 보병</b>을 누르세요.','','<b>📦 보급품</b>으로 이동하세요.'],done:'체력이 가득 찼어요! 특수무기도 충전되고 게이지가 20% 올라요.',ok:md=>!md,end:'5개를 먼저 모으거나 적의 별을 격파하면 승리! (나중에 두는 빨강은 1점 갖고 시작)'}],
+[{name:'속전은 빠르게',t:'T',gm:3,to:[4,5],put:[['T',0,4,8],['P',1,4,5]],say:['<b>파란 전차</b>를 누르세요.','','<b>적</b>을 쏘고 위의 파란 게이지를 보세요.'],done:'게이지가 2배로 빨리 찼어요! 망설이지 말고 공격하세요.',ok:md=>!md,end:'5분 안에 적의 별을 격파하거나, 시간이 끝날 때 남은 체력 합이 더 많으면 승리!'}]];
+function tutLoad(){
+ const st=STEPS[tut];N=10;$('board').style.gridTemplateColumns='repeat(10,1fr)';
+ g=Array.from({length:N},()=>Array(N).fill(null));
+ st.put.forEach(([t,k,x,y,hp])=>{g[y][x]=make(t,k);if(hp)g[y][x].hp=hp});
+ g[9][st.t==='K'?4:0]=make('K',0);g[0][9]=make('K',1);
+ if(st.rock)g[st.rock[1]][st.rock[0]]='#';
+ mode='';ammo=[2,2];gauge=[st.gauge||0,0];strikes=[];mines=[];gm=st.gm||0;left=300;pts=st.pts||[];crates=(st.crates||[]).map(c=>[...c]);score=[0,0];turn=0;sel=null;opts=[];over=false;waiting=false;
+ $('info').textContent='';draw();
+}
+function tutDone(){
+ waiting=true;const last=tut===STEPS.length-1,c=$('coach');
+ c.innerHTML='✅ '+STEPS[tut].done+(last?'<br><b>훈련 끝! '+(STEPS[tut].end||'적의 별(지휘관)을 격파하면 승리예요.')+'</b>':'')+'<br>';
+ const b=document.createElement('button');b.textContent=last?'실전 시작하러 가기':'다음';
+ b.onclick=()=>{if(busy)return;if(last){tut=-1;$('md').value=TUTS.indexOf(STEPS);show('setup')}else{tut++;tutLoad()}};c.append(b);
+}
+function show(id){
+ ['home','tmenu','setup','multi','game'].forEach(k=>$(k).hidden=k!==id);$('winbox').hidden=true;
+ clearTimeout(botT);botT=0;
+}
+function begin(t){tut=t;show('game');$('coach').hidden=t<0;$('new').hidden=t>=0;reset();if(t<0)openRules()}
+function openRules(){$('rules').showModal();$('rules').scrollTop=0}
+$('help').onclick=openRules;$('mute').onclick=()=>{mute=!mute;$('mute').textContent=mute?'🔇':'🔊'};$('close').onclick=()=>$('rules').close();
+document.querySelectorAll('#rules i').forEach(e=>e.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+I[e.dataset.i]+'</svg>');
+$('start').onclick=()=>show('setup');$('mstart').onclick=()=>show('multi');$('tstart').onclick=()=>show('tmenu');document.querySelectorAll('[data-tut]').forEach(b=>b.onclick=()=>{STEPS=TUTS[+b.dataset.tut];begin(0)});$('go').onclick=()=>begin(-1);
+document.querySelectorAll('.back').forEach(b=>b.onclick=()=>{if(busy)return;tut=-1;show('home')});
+$('again').onclick=reset;$('new').onclick=reset;
+</script></body></html>
