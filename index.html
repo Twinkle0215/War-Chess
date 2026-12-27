@@ -94,7 +94,15 @@ body{padding:8px 4px}
 <label><span><svg class="em" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 8a4 4 0 100 8 4 4 0 000-8z"/></svg>모드</span><select id="md"><option value="0">섬멸전 (지휘관 격파)</option><option value="1">거점 점령전 (15점 먼저)</option><option value="2">보급품 쟁탈전 (5개 먼저)</option><option value="3">5분 속전 (작은 판·적은 병력)</option></select></label>
 <label><span><svg class="em" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4a3.5 3.5 0 100 7 3.5 3.5 0 000-7zM3 20c0-8 12-8 12 0M16 5a3 3 0 010 6M17 14c3 .5 4 3 4 6"/></svg>상대</span><select id="lv"><option value="0">2인 대전</option><option value="1">AI 왕초보</option><option value="2">AI 쉬움</option><option value="3" selected>AI 보통</option><option value="4">AI 어려움</option></select></label>
 <button class="btn main" id="go"><svg class="em" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>시작하기</button><button class="btn back"><svg class="em" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l-5 5 5 5M4 11h10a6 6 0 016 6v2"/></svg>뒤로</button></section>
-<section id="multi" hidden><h2><svg class="em" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18"/></svg>멀티플레이</h2><p><svg class="em" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></svg>온라인 대전은 준비 중입니다. 지금은 시작하기에서 2인 대전을 고르면 한 PC에서 함께 할 수 있어요.</p><button class="btn back"><svg class="em" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l-5 5 5 5M4 11h10a6 6 0 016 6v2"/></svg>뒤로</button></section>
+<section id="multi" hidden><h2>온라인 대전</h2>
+<label>모드<select id="omd"><option value="0">섬멸전</option><option value="1">거점 점령전</option><option value="2">보급품 쟁탈전</option><option value="3">5분 속전</option></select></label>
+<label>판 크기<select id="osize"><option value="10">10×10</option><option value="12" selected>12×12</option><option value="16">16×16</option></select></label>
+<label style="flex-direction:row;align-items:center"><input type="checkbox" id="open">공개방 (누구나 참가 가능)</label>
+<button class="btn main" id="host">방 만들기 (파랑)</button>
+<label>친구가 알려준 방 코드<input id="code" maxlength="5" inputmode="numeric" style="font:inherit;padding:10px;border-radius:8px;border:2px solid var(--ink)"></label>
+<button class="btn" id="join">참가하기 (빨강)</button>
+<p id="net" aria-live="polite"></p>
+<h3>공개방 목록</h3><button class="btn" id="refresh">새로고침</button><div id="list" style="display:grid;gap:8px"></div><button class="btn back">뒤로</button></section>
 <section id="game" hidden>
 <div class="bar"><button class="back ic" aria-label="홈으로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v11h5v-6h4v6h5V10"/></svg></button><strong id="turn" aria-live="polite"></strong><button id="new" class="ic" aria-label="새 판"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 11-2.5-5.8M20 3v5h-5"/></svg></button><button id="mute" class="ic" aria-label="소리 켜기/끄기">🔊</button><button id="help" class="ic" aria-label="게임 규칙"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 8.5a3.5 3.5 0 115 3.2c-1 .5-1.5 1.2-1.5 2.3M12 19v1"/></svg></button></div>
 <div id="coach" hidden></div>
@@ -105,8 +113,10 @@ body{padding:8px 4px}
 <button id="act" hidden></button>
 <dialog id="rules" aria-label="게임 규칙"><h2>게임 규칙</h2>
 <h3><svg class="em" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 01-10 0zM7 6H4c0 4 2 5 4 5M17 6h3c0 4-2 5-4 5M12 14v5M8 20h8"/></svg>이기는 법</h3><p>상대의 <b>별(지휘관)</b>을 격파하면 승리!</p>
-<p><b>거점 점령전</b>: 노란 거점 4곳에 말을 올려두면 내 차례가 끝날 때마다 1곳당 1점, 15점이면 승리.<br><b>보급품 쟁탈전</b>: 📦에 말을 옮기면 체력 회복, 특수무기 충전, 게이지 +20%. 5개면 승리. 나중에 두는 빨강은 1점을 갖고 시작해요.<br>두 모드 모두 지휘관을 격파해도 이겨요.</p>
-<p><b>5분 속전</b>: 작은 판에서 적은 병력으로 싸워요. 게이지가 2배 빨리 차고, 5분이 지나면 남은 체력 합이 많은 팀이 이겨요.</p>
+<p data-md="0"><b>섬멸전</b>: 상대 지휘관을 먼저 격파하세요.</p>
+<p data-md="1"><b>거점 점령전</b>: 노란 거점 4곳에 말을 올려두면 내 차례가 끝날 때마다 1곳당 1점, 15점이면 승리. 지휘관을 격파해도 이겨요.</p>
+<p data-md="2"><b>보급품 쟁탈전</b>: 📦에 말을 옮기면 체력 회복, 특수무기 충전, 게이지 +20%. 5개면 승리. 나중에 두는 빨강은 1점을 갖고 시작해요. 지휘관을 격파해도 이겨요.</p>
+<p data-md="3"><b>5분 속전</b>: 작은 판에서 적은 병력으로 싸워요. 게이지가 2배 빨리 차고, 5분이 지나면 남은 체력 합이 많은 팀이 이겨요.</p>
 <h3><svg class="em" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 13V5a2 2 0 014 0v6l5 1.5V17l-2 4h-6l-5-7 2-2z"/></svg>내 차례</h3><p>말을 누르고 <b>이동, 공격, 필살기 중 하나만</b> 해요.<br>노란 테두리는 이동, 빨간 테두리는 공격이에요.<br>초록 막대(체력)가 다 없어지면 격파돼요.</p>
 <h3><svg class="em" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15a8 8 0 0116 0zM2 18h20"/></svg>유닛</h3><ul><li><i data-i="K"></i><span><b>지휘관</b> 체력 10 · 공격 3<br>1칸 이동, 바로 옆 공격</span></li><li><i data-i="P"></i><span><b>보병</b> 체력 4 · 공격 2<br>1칸 이동, 바로 옆 공격</span></li><li><i data-i="T"></i><span><b>전차</b> 체력 9 · 공격 4<br>가로·세로 3칸 이동과 공격, 받는 피해 -1</span></li><li><i data-i="S"></i><span><b>저격수</b> 체력 4 · 공격 4<br>1칸 이동, 직선·대각선 2~5칸 공격 (바로 옆은 못 쏨)</span></li><li><i data-i="F"></i><span><b>전투기</b> 체력 6 · 공격 4<br>직선·대각선 4칸 비행, 3칸 공격</span></li><li><i data-i="H"></i><span><b>헬기</b> 체력 7 · 공격 3<br>가로+세로 합쳐 4칸 비행, 주변 2칸 공격</span></li><li><i data-i="A"></i><span><b>자주포</b> 체력 5 · 공격 3<br>1칸 이동, 3~5칸 포격, 주변 적 피해 1</span></li><li><i data-i="M"></i><span><b>의무병</b> 체력 4<br>2칸 이동, 바로 옆 아군 3 회복</span></li><li><i data-i="D"></i><span><b>방공차</b> 체력 7 · 공격 3<br>2칸 이동·공격, 3칸 안의 드론·미사일을 2번 막음</span></li><li><i data-i="E"></i><span><b>공병</b> 체력 4 · 공격 2<br>1칸 이동, 지뢰 2개(밟으면 피해 4), 옆 바위 제거</span></li></ul><p>전투기와 헬기는 바위와 말을 <b>넘어가고</b>, 다른 말은 막혀요.</p>
 <h3><svg class="em" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2 6 6-2-3 5 5 3-6 1 1 6-5-4-5 4 1-6-6-1 5-3-3-5 6 2z"/></svg>필살기</h3><p><b>자폭 드론</b>: 저격수를 누르고 드론 버튼. 6칸 안의 적에게 피해 5. 저격수마다 2번.</p>
@@ -115,6 +125,7 @@ body{padding:8px 4px}
 </section>
 <div id="winbox" role="alertdialog" aria-labelledby="wintext" hidden><div id="wintext"></div><button id="again"><svg class="em" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 11-2.5-5.8M20 3v5h-5"/></svg>다시 하기</button><button id="home2" class="back"><svg class="em" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v11h5v-6h4v6h5V10"/></svg>홈으로</button></div>
 </main>
+<script src="firebase-config.js"></script>
 <script>
 let gm=0,score=[0,0],pts=[],crates=[],acts=0,N=12,tut=-1,waiting=false;const D=[[1,0],[-1,0],[0,1],[0,-1]],X=[[1,1],[1,-1],[-1,1],[-1,-1]];
 const T={K:['지','지휘관',10,3],F:['전','전투기',6,4],T:['차','전차',9,4],S:['저','저격수',4,4],H:['헬','공격 헬기',7,3],P:['보','보병',4,2],A:['자','자주포',5,3],M:['의','의무병',4,0],D:['방','방공차',7,3],E:['공','공병',4,2]};
@@ -220,17 +231,62 @@ $('act').onclick=()=>{
   else if(q&&q!=='#'&&q.s!==turn&&Math.max(Math.abs(x-sel[0]),Math.abs(y-sel[1]))<=6)opts.push([x,y,true])}
  $('info').textContent=mode==='mine'?'지뢰를 묻을 옆 칸을 고르세요.':mode==='missile'?'미사일이 떨어질 중심 칸을 고르세요.':opts.length?'드론으로 공격할 적을 고르세요.':'드론 사거리 안에 적이 없습니다.';draw();
 };
-function spawn(){for(let i=0;i<60;i++){const x=Math.random()*N|0,y=N/2-1,a=N-1-x;if(!g[y][x]&&!g[y+1][a]&&!crates.some(c=>c[0]===x&&c[1]===y)){crates.push([x,y],[a,y+1]);return}}}
+function spawn(){for(let i=0;i<60;i++){const x=rnd()*N|0,y=N/2-1,a=N-1-x;if(!g[y][x]&&!g[y+1][a]&&!crates.some(c=>c[0]===x&&c[1]===y)){crates.push([x,y],[a,y+1]);return}}}
 let left=300;
 const clock=()=>'남은 시간 '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+' · 끝나면 남은 체력 합이 많은 팀 승리';
 setInterval(()=>{
- if(gm!==3||tut>=0||over||$('game').hidden||$('rules').open)return;
+ if(gm!==3||tut>=0||over||$('game').hidden||(!net&&$('rules').open))return;
  if(left>0){left--;$('score').textContent=clock()}
- if(left||busy)return;
+ if(left||busy||(net&&net.me===1))return;
  const hp=[0,1].map(k=>units(k).reduce((n,u)=>n+u[2].hp,0));
- over=true;win=hp[0]>hp[1]?'파랑 팀 승리!':hp[1]>hp[0]?'빨강 팀 승리!':'무승부';
+ over=true;win=hp[0]>hp[1]?'파랑 팀 승리!':hp[1]>hp[0]?'빨강 팀 승리!':'무승부';if(net)push(net.code+'/end',win);
  clearTimeout(botT);botT=0;sel=null;opts=[];mode='';draw();
 },1000);
+let net=null,rnd=Math.random;
+const seeded=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t^=t+Math.imul(t^t>>>7,61|t);return((t^t>>>14)>>>0)/4294967296};
+const DB=(window.DB_URL||'').replace(/\/+$/,'');
+async function db(path,v){const r=await fetch(DB+'/rooms/'+path+'.json',v===undefined?{cache:'no-store'}:{method:'PUT',body:JSON.stringify(v)});if(!r.ok)throw 0;return r.json()}
+async function push(path,v){for(let i=0;i<5;i++){try{return await db(path,v)}catch(e){await new Promise(r=>setTimeout(r,1000))}}$('info').textContent='전송 실패. 인터넷 연결을 확인하세요.'}
+const say=t=>$('net').textContent=t;
+async function pub(path,v){const r=await fetch(DB+'/public'+path+'.json',v===undefined?{cache:'no-store'}:{method:'PUT',body:JSON.stringify(v)});if(!r.ok)throw 0;return r.json()}
+const unlist=code=>pub('/'+code,null).catch(()=>{});
+async function rooms(){
+ if(!DB)return;let l;try{l=await pub('')}catch(e){return say('목록을 불러오지 못했어요.')}
+ const box=$('list'),names=['섬멸전','거점 점령전','보급품 쟁탈전','5분 속전'];box.innerHTML='';
+ const live=Object.entries(l||{}).filter(([c,r])=>r&&Date.now()-r.t<60000&&!(net&&net.code===c));
+ if(!live.length)box.textContent='지금 열린 공개방이 없어요.';
+ live.forEach(([c,r])=>{const b=document.createElement('button');b.className='btn';b.textContent=names[r.md]+' · '+(r.md==='3'?'10':r.size)+'칸 · 방 '+c+' 참가';b.onclick=()=>join(c);box.append(b)});
+}
+function leave(){if(!net)return;if(net.open&&!net.on)unlist(net.code);clearInterval(net.timer);net=null;rnd=Math.random;$('lv').value='3'}
+function startNet(r){
+ $('md').value=r.md;$('size').value=r.size;$('lv').value='0';rnd=seeded(r.seed);
+ tut=-1;show('game');$('coach').hidden=true;$('new').hidden=true;reset();openRules();
+}
+function watch(code,me){
+ leave();net={code,me,n:0,acts:{},on:false};
+ net.timer=setInterval(async()=>{const cur=net;let r;try{r=await db(code)}catch(e){return}
+  if(net!==cur||!r)return;
+  if(!cur.on){if(me===0&&!r.joined){if(cur.open&&Date.now()-cur.beat>10000){cur.beat=Date.now();pub('/'+code+'/t',{'.sv':'timestamp'}).catch(()=>{})}return}if(cur.open)unlist(code);cur.on=true;startNet(r)}
+  cur.acts=r.a||{};pump();
+  if(r.end&&!over&&!busy){over=true;win=r.end;sel=null;opts=[];draw()}
+ },1200);
+}
+function pump(){
+ if(!net||!net.on||busy||over||turn===net.me)return;
+ const a=net.acts['m'+net.n];if(!a)return;
+ net.n++;sel=[a.sx,a.sy];mode=a.m||'';opts=[[a.x,a.y,a.h]];click(a.x,a.y,true);
+}
+const ready=()=>{if(!DB)say('서버 설정이 필요해요. 내 사이트의 firebase-config.js를 확인하세요.');return DB};
+$('host').onclick=async()=>{if(!ready())return;const code=String(10000+Math.random()*90000|0);
+ try{await db(code,{md:$('omd').value,size:$('osize').value,seed:Math.random()*1e9|0,joined:false})}catch(e){return say('서버에 연결하지 못했어요.')}
+ watch(code,0);
+ if($('open').checked){net.open=true;net.beat=Date.now();pub('/'+code,{md:$('omd').value,size:$('osize').value,t:{'.sv':'timestamp'}}).catch(()=>say('공개 목록에 올리지 못했어요. 코드로 초대하세요.'))}
+ say('방 코드 '+code+' · 친구를 기다리는 중…')};
+$('join').onclick=()=>join($('code').value.trim());
+$('refresh').onclick=()=>{if(ready())rooms()};
+async function join(code){if(!ready())return;if(!/^\d{5}$/.test(code))return say('5자리 숫자를 입력하세요.');
+ try{const r=await db(code);if(!r)return say('없는 방이에요.');if(r.joined)return say('이미 시작한 방이에요.');await db(code+'/joined',true)}catch(e){return say('서버에 연결하지 못했어요.')}
+ watch(code,1);say('참가 중…')};
 function reset(){
  if(busy)return;clearTimeout(botT);botT=0;waiting=false;if(tut>=0)return tutLoad();
  N=+$('md').value===3?10:+$('size').value;$('board').style.gridTemplateColumns='repeat('+N+',1fr)';
@@ -239,7 +295,7 @@ function reset(){
  ['T','H','S','F','K','S','H','T'].forEach((t,i)=>{g[0][o+i]=make(t,1);g[N-1][o+i]=make(t,0)});
 [['A',o-1,0],['D',o+8,0],['M',0,1],['E',N-1,1]].forEach(([t,x,r])=>{g[r][x]=make(t,1);g[N-1-r][x]=make(t,0)});
  for(let x=1;x<N-1;x++){g[1][x]=make('P',1);g[N-2][x]=make('P',0)}
- const pairs={10:3,12:4,16:7}[N];let n=0;while(n<pairs){const x=Math.random()*N|0,y=3+(Math.random()*(N/2-3)|0);if(!g[y][x]){g[y][x]=g[N-1-y][N-1-x]='#';n++}}
+ const pairs={10:3,12:4,16:7}[N];let n=0;while(n<pairs){const x=rnd()*N|0,y=3+(rnd()*(N/2-3)|0);if(!g[y][x]){g[y][x]=g[N-1-y][N-1-x]='#';n++}}
  mode='';ammo=[2,2];gauge=[0,0];strikes=[];mines=[];
  gm=+$('md').value;score=[0,gm===2?1:0];acts=0;crates=[];const h=N/2;
  pts=gm===1?[[2,h-1],[N-3,h],[N-3,h-1],[2,h]]:[];pts.forEach(([x,y])=>g[y][x]=null);
@@ -248,7 +304,7 @@ function reset(){
  if(gm===3){g=Array.from({length:N},()=>Array(N).fill(null));
   ['T','S','F','K','H','A'].forEach((t,i)=>{g[1][i+2]=make(t,1);g[8][i+2]=make(t,0)});
   [2,4,5,7].forEach(x=>{g[2][x]=make('P',1);g[7][x]=make('P',0)});
-  let r=0;while(r<2){const x=Math.random()*N|0;if(!g[4][x]){g[4][x]=g[5][9-x]='#';r++}}}turn=0;sel=null;opts=[];over=false;$('info').textContent='';draw();
+  let r=0;while(r<2){const x=rnd()*N|0;if(!g[4][x]){g[4][x]=g[5][9-x]='#';r++}}}turn=0;sel=null;opts=[];over=false;$('info').textContent='';draw();
 }
 const inb=(x,y)=>x>=0&&y>=0&&x<N&&y<N;
 function moves(x,y){
@@ -274,12 +330,13 @@ function moves(x,y){
  return out;
 }
 async function click(x,y,byBot){
- if(over||busy||waiting||(+$('lv').value&&turn===1&&!byBot))return;
+ if(over||busy||waiting||(+$('lv').value&&turn===1&&!byBot)||(net&&!byBot&&turn!==net.me))return;
  const m=opts.find(o=>o[0]===x&&o[1]===y),q=g[y][x];
  if(m){
   const [sx,sy]=sel,u=g[sy][sx];let msg='';
   if(tut>=0&&!(STEPS[tut].t===u.t&&STEPS[tut].ok(mode)&&x===STEPS[tut].to[0]&&y===STEPS[tut].to[1])){$('info').textContent='반짝이는 곳을 눌러 주세요.';mode='';sel=null;opts=[];return draw()}
   const foeHp=()=>g.flat().reduce((n,k)=>n+(k&&k!=='#'&&k.s!==turn?k.hp:0),0),before=foeHp(),fired=mode==='missile';
+  if(net&&!byBot)push(net.code+'/a/m'+net.n++,{sx,sy,x,y,h:m[2],m:mode});
   busy=true;$('act').hidden=true;
   await animate(u,sx,sy,x,y,mode,m[2]);
   if(mode==='missile'){ammo[turn]--;strikes.push({x,y,s:turn});msg='미사일 발사.'}
@@ -320,24 +377,24 @@ function draw(){
   if(q&&q!=='#')c.innerHTML='<svg class="u'+(q.s?' r':'')+'" viewBox="0 0 24 24" aria-hidden="true">'+I[q.t]+'</svg><i class="hp" style="width:'+84*q.hp/T[q.t][2]+'%"></i>';
   const st=STEPS[tut],picked=st&&sel&&g[sel[1]][sel[0]]&&g[sel[1]][sel[0]].t===st.t;
   if(st&&!waiting&&!busy&&(picked?(!st.btn||mode)&&x===st.to[0]&&y===st.to[1]:q&&q!=='#'&&!q.s&&q.t===st.t))c.classList.add('tip');
-  if(!q&&mines.some(k=>k.x===x&&k.y===y&&(k.s===0||(!+$('lv').value&&k.s===turn))))c.textContent='💣';
+  if(!q&&mines.some(k=>k.x===x&&k.y===y&&(net?k.s===net.me:k.s===0||(!+$('lv').value&&k.s===turn))))c.textContent='💣';
   if(pts.some(k=>k[0]===x&&k[1]===y))c.classList.add('pt',...(q&&q!=='#'?['p'+q.s]:[]));
   if(!q&&crates.some(k=>k[0]===x&&k[1]===y))c.textContent='📦';
   c.onclick=()=>click(x,y);b.append(c);
  }
- $('turn').dataset.t=turn;
+ $('turn').dataset.t=turn;$('again').hidden=!!net;
  const st=STEPS[tut];let ph=-1;
  if(st&&!waiting&&!busy){ph=!(sel&&g[sel[1]][sel[0]]&&g[sel[1]][sel[0]].t===st.t)?0:st.btn&&!mode?1:2;$('coach').innerHTML='<b>'+(tut+1)+'/'+STEPS.length+' '+st.name+'</b><br>👉 '+st.say[ph]}
  $('act').classList.toggle('glow',ph===1);
  setTimeout(()=>{const e=$('score');e.hidden=!gm;e.textContent=gm===3?clock():(gm===1?'🚩 거점 점수':'📦 보급품')+' · 파랑 '+score[0]+' : '+score[1]+' 빨강 (목표 '+(gm===1?15:5)+')'});$('winbox').hidden=!over;if(over)$('wintext').textContent=win;
- plan();$('turn').textContent=over?win:(turn?'빨강':'파랑')+' 팀 차례';
+ plan();$('turn').textContent=over?win:(turn?'빨강':'파랑')+' 팀 차례'+(net?(turn===net.me?' (나)':' (상대)'):'');
  const u=sel&&g[sel[1]][sel[0]],n=u?(u.t==='K'?ammo[u.s]:u.t==='S'||u.t==='E'?u.d:0):0,a=$('act');
  a.hidden=over||!n;a.disabled=!!u&&u.t==='K'&&gauge[u.s]<100;
  $('g').innerHTML=[0,1].map(k=>'<div><b>'+(k?'빨강':'파랑')+'</b><progress max="100" value="'+gauge[k]+'"></progress><span>'+(ammo[k]?'미사일 '+gauge[k]+'% ('+ammo[k]+'발)':'미사일 소진')+'</span></div>').join('');a.textContent=mode?'취소':(u&&u.t==='K'?'미사일 요청':u&&u.t==='E'?'지뢰 설치':'자폭 드론 발사')+' (남은 '+n+')';
 }
 let botT=0;
 const V={A:8,M:6,D:7,E:5,K:100,F:9,H:7,T:7,S:6,P:3};
-function plan(){if(tut<0&&!$('game').hidden&&+$('lv').value&&turn===1&&!over&&!busy&&!botT)botT=setTimeout(bot,600)}
+function plan(){if(net){setTimeout(pump,50);return}if(tut<0&&!$('game').hidden&&+$('lv').value&&turn===1&&!over&&!busy&&!botT)botT=setTimeout(bot,600)}
 const units=s=>{const l=[];g.forEach((r,y)=>r.forEach((q,x)=>{if(q&&q!=='#'&&q.s===s)l.push([x,y,q])}));return l};
 const cheb=(a,b,x,y)=>Math.max(Math.abs(a-x),Math.abs(b-y));
 function worth(q,n){const d=Math.min(q.hp,n-(q.t==='T'?1:0));return d*(q.t==='K'?6:V[q.t]/3)+(d>=q.hp?V[q.t]*3:0)}
@@ -411,11 +468,11 @@ function show(id){
  clearTimeout(botT);botT=0;
 }
 function begin(t){tut=t;show('game');$('coach').hidden=t<0;$('new').hidden=t>=0;reset();if(t<0)openRules()}
-function openRules(){$('rules').showModal();$('rules').scrollTop=0}
+function openRules(){document.querySelectorAll('#rules [data-md]').forEach(e=>e.hidden=+e.dataset.md!==gm);document.querySelectorAll('#rules i').forEach(e=>e.parentNode.hidden=gm===3&&'MDE'.includes(e.dataset.i));$('rules').showModal();$('rules').scrollTop=0}
 $('help').onclick=openRules;$('mute').onclick=()=>{mute=!mute;$('mute').textContent=mute?'🔇':'🔊'};$('close').onclick=()=>$('rules').close();
 document.querySelectorAll('#rules i').forEach(e=>e.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+I[e.dataset.i]+'</svg>');
-$('start').onclick=()=>show('setup');$('mstart').onclick=()=>show('multi');$('tstart').onclick=()=>show('tmenu');document.querySelectorAll('[data-tut]').forEach(b=>b.onclick=()=>{STEPS=TUTS[+b.dataset.tut];begin(0)});$('go').onclick=()=>begin(-1);
-document.querySelectorAll('.back').forEach(b=>b.onclick=()=>{if(busy)return;tut=-1;show('home')});
+$('start').onclick=()=>show('setup');$('mstart').onclick=()=>{show('multi');rooms()};$('tstart').onclick=()=>show('tmenu');document.querySelectorAll('[data-tut]').forEach(b=>b.onclick=()=>{STEPS=TUTS[+b.dataset.tut];begin(0)});$('go').onclick=()=>begin(-1);
+document.querySelectorAll('.back').forEach(b=>b.onclick=()=>{if(busy)return;leave();tut=-1;show('home')});
 $('again').onclick=reset;$('new').onclick=reset;
 </script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body></html>
