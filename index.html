@@ -75,10 +75,25 @@ body{padding:8px 4px}
 .c.pt.p0{background:#9cc3f0}.c.pt.p1{background:#f0a9a2}
 .em{width:1.35em;height:1.35em;margin-right:8px;vertical-align:-.3em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #home h1 .em{width:1.6em;height:1.6em;margin:0}
+#splash{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#1b1712;color:#f4ecd8;animation:out .6s 3.4s forwards}
+#splash .stage{position:relative;width:240px;height:240px;margin-bottom:20px}
+#splash .tiles{display:grid;grid-template-columns:repeat(4,60px);grid-auto-rows:60px}
+#splash i{background:#eadbb5;animation:tile .45s backwards}#splash i.d{background:#8a6642}
+#splash svg{position:absolute;width:48px;height:80px;stroke-width:2.5;stroke-linejoin:round;transform-origin:50% 100%}
+#splash .win{left:66px;top:95px;fill:#fffaf0;stroke:#1b1712;animation:drop .5s 1s cubic-bezier(.5,0,.8,.5) backwards}
+#splash .lose{left:126px;top:35px;fill:#1b1712;stroke:#fffaf0;transform:rotate(86deg);animation:fall .6s 1.8s cubic-bezier(.6,0,1,.6) backwards}
+#splash b{font:700 2.6rem Georgia,"Times New Roman",serif;animation:fade .7s 2.3s backwards}
+#splash span{font:italic 1rem Georgia,serif;letter-spacing:.3em;opacity:.7;animation:fade .7s 2.6s backwards}
+@keyframes tile{from{transform:rotateY(90deg);opacity:0}}
+@keyframes drop{from{transform:translateY(-70px);opacity:0}}
+@keyframes fall{0%{transform:rotate(0)}}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+@keyframes out{to{opacity:0;visibility:hidden}}
 </style><link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#dfe3d3">
 <link rel="apple-touch-icon" href="icon-192.png">
-</head><body><main>
+</head><body><div id="splash" aria-label="Made by Pyhoo.dev"><div class="stage"><div class="tiles"><i style="animation-delay:0.00s"></i><i style="animation-delay:0.05s" class="d"></i><i style="animation-delay:0.10s"></i><i style="animation-delay:0.15s" class="d"></i><i style="animation-delay:0.05s" class="d"></i><i style="animation-delay:0.10s"></i><i style="animation-delay:0.15s" class="d"></i><i style="animation-delay:0.20s"></i><i style="animation-delay:0.10s"></i><i style="animation-delay:0.15s" class="d"></i><i style="animation-delay:0.20s"></i><i style="animation-delay:0.25s" class="d"></i><i style="animation-delay:0.15s" class="d"></i><i style="animation-delay:0.20s"></i><i style="animation-delay:0.25s" class="d"></i><i style="animation-delay:0.30s"></i></div><svg class="win" viewBox="0 0 45 75" aria-hidden="true"><path d="M20 3h5v6h6v5h-6v7c9-6 17 2 12 12l-6 11 4 19h4v5h3v6H3v-6h3v-5h4l4-19-6-11C3 23 11 15 20 21v-7h-6V9h6z"/></svg><svg class="lose" viewBox="0 0 45 75" aria-hidden="true"><path d="M20 3h5v6h6v5h-6v7c9-6 17 2 12 12l-6 11 4 19h4v5h3v6H3v-6h3v-5h4l4-19-6-11C3 23 11 15 20 21v-7h-6V9h6z"/></svg></div><b>Pyhoo.dev</b><span>presents</span></div>
+<main>
 <section id="home"><h1><svg class="em" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.3l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/></svg><br>Chess:Modern Warfare</h1>
 <button class="btn main" id="start"><svg class="em" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l11 11M4 4v4M4 4h4M20 4L9 15M20 4v4M20 4h-4M6 14l4 4M18 14l-4 4M8 16l-4 4M16 16l4 4"/></svg>시작하기</button>
 <button class="btn" id="mstart"><svg class="em" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18"/></svg>멀티플레이로 시작하기</button>
@@ -471,6 +486,7 @@ function begin(t){tut=t;show('game');$('coach').hidden=t<0;$('new').hidden=t>=0;
 function openRules(){document.querySelectorAll('#rules [data-md]').forEach(e=>e.hidden=+e.dataset.md!==gm);document.querySelectorAll('#rules i').forEach(e=>e.parentNode.hidden=gm===3&&'MDE'.includes(e.dataset.i));$('rules').showModal();$('rules').scrollTop=0}
 $('help').onclick=openRules;$('mute').onclick=()=>{mute=!mute;$('mute').textContent=mute?'🔇':'🔊'};$('close').onclick=()=>$('rules').close();
 document.querySelectorAll('#rules i').forEach(e=>e.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+I[e.dataset.i]+'</svg>');
+$('splash').onclick=()=>$('splash').remove();
 $('start').onclick=()=>show('setup');$('mstart').onclick=()=>{show('multi');rooms()};$('tstart').onclick=()=>show('tmenu');document.querySelectorAll('[data-tut]').forEach(b=>b.onclick=()=>{STEPS=TUTS[+b.dataset.tut];begin(0)});$('go').onclick=()=>begin(-1);
 document.querySelectorAll('.back').forEach(b=>b.onclick=()=>{if(busy)return;leave();tut=-1;show('home')});
 $('again').onclick=reset;$('new').onclick=reset;
